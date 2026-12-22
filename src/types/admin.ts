@@ -111,9 +111,12 @@ export interface AchievementRecord {
   updated_at?: string;
 }
 
+export type VolunteerCategory = 'IEEE' | 'ZeroPlastic' | 'University' | 'Other';
+
 export interface VolunteerActivityRecord {
   id: string;
   organization: string;
+  category?: VolunteerCategory;
   role: string;
   project_name: string;
   description?: string | null;

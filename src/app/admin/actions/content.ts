@@ -357,32 +357,56 @@ export async function upsertVolunteerActivityAction(vol: Partial<VolunteerActivi
     const supabase = await createClient();
     const isEdit = !!vol.id && !vol.id.startsWith('temp-');
 
+    const payload = {
+      organization: vol.organization,
+      category: vol.category,
+      role: vol.role,
+      project_name: vol.project_name,
+      description: vol.description,
+      date: vol.date,
+      event_images: vol.event_images || [],
+      related_links: vol.related_links || [],
+      display_order: vol.display_order,
+      status: vol.status,
+    };
+
+    const isMissingCategoryColumn = (err: any) =>
+      typeof err?.message === 'string' && err.message.toLowerCase().includes('category');
+
     if (isEdit) {
-      const { error } = await supabase
+      let { error } = await supabase
         .from('volunteer_activities')
-        .update({
-          organization: vol.organization,
-          role: vol.role,
-          project_name: vol.project_name,
-          description: vol.description,
-          date: vol.date,
-          event_images: vol.event_images,
-          related_links: vol.related_links,
-          display_order: vol.display_order,
-          status: vol.status,
-          updated_at: new Date().toISOString(),
-        })
+        .update({ ...payload, updated_at: new Date().toISOString() })
         .eq('id', vol.id);
+      if (error && isMissingCategoryColumn(error)) {
+        const { category: _omit, ...fallbackPayload } = payload;
+        ({ error } = await supabase
+          .from('volunteer_activities')
+          .update({ ...fallbackPayload, updated_at: new Date().toISOString() })
+          .eq('id', vol.id));
+      }
       if (error) throw error;
       await logAdminActivity('UPDATE', 'volunteer', vol.id, `Updated volunteer activity: ${vol.project_name}`);
     } else {
-      const { id, ...newVol } = vol;
-      const { data, error } = await supabase.from('volunteer_activities').insert(newVol).select('id').single();
+      let { data, error } = await supabase
+        .from('volunteer_activities')
+        .insert(payload)
+        .select('id')
+        .single();
+      if (error && isMissingCategoryColumn(error)) {
+        const { category: _omit, ...fallbackPayload } = payload;
+        ({ data, error } = await supabase
+          .from('volunteer_activities')
+          .insert(fallbackPayload)
+          .select('id')
+          .single());
+      }
       if (error) throw error;
       await logAdminActivity('CREATE', 'volunteer', data?.id, `Created volunteer activity: ${vol.project_name}`);
     }
 
     revalidatePath('/');
+    revalidatePath('/volunteering');
     revalidatePath('/admin');
     revalidatePath('/admin/volunteer');
     return { success: true };
@@ -399,6 +423,7 @@ export async function deleteVolunteerActivityAction(id: string, name: string) {
 
     await logAdminActivity('DELETE', 'volunteer', id, `Deleted volunteer activity: ${name}`);
     revalidatePath('/');
+    revalidatePath('/volunteering');
     revalidatePath('/admin');
     revalidatePath('/admin/volunteer');
     return { success: true };

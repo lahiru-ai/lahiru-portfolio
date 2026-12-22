@@ -2,21 +2,24 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import { usePortfolio } from '@/context/PortfolioContext';
 
 const NAV_ITEMS = [
-  { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Education', href: '#education' },
-  { label: 'Achievements', href: '#achievements' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'About', href: '/#about' },
+  { label: 'Skills', href: '/#skills' },
+  { label: 'Projects', href: '/#projects' },
+  { label: 'Experience', href: '/#experience' },
+  { label: 'Volunteering', href: '/volunteering' },
+  { label: 'Education', href: '/#education' },
+  { label: 'Achievements', href: '/#achievements' },
+  { label: 'Contact', href: '/#contact' },
 ];
 
 export default function Navbar() {
   const { data } = usePortfolio();
+  const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('');
@@ -25,8 +28,12 @@ export default function Navbar() {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
 
+      if (pathname !== '/') return;
+
       // Simple active section detection
-      const sections = NAV_ITEMS.map((item) => item.href.substring(1));
+      const sections = NAV_ITEMS.filter((item) => item.href.startsWith('/#')).map((item) =>
+        item.href.substring(2)
+      );
       const current = sections.find((section) => {
         const el = document.getElementById(section);
         if (el) {
@@ -42,7 +49,7 @@ export default function Navbar() {
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [pathname]);
 
   const { availability } = data.personalInfo;
 
@@ -59,7 +66,7 @@ export default function Navbar() {
           <div className="flex items-center justify-between">
             {/* Logo / Brand */}
             <Link
-              href="#"
+              href="/"
               className="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-lg p-1"
             >
               <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 p-[1px] shadow-lg shadow-blue-500/10 group-hover:shadow-blue-500/25 transition-all">
@@ -91,7 +98,9 @@ export default function Navbar() {
             {/* Desktop Navigation */}
             <nav className="hidden md:flex items-center gap-1 lg:gap-2 px-3 py-1.5 rounded-full bg-zinc-900/60 border border-zinc-800/80 backdrop-blur-md">
               {NAV_ITEMS.map((item) => {
-                const isActive = activeSection === item.href.substring(1);
+                const isActive = item.href.startsWith('/#')
+                  ? pathname === '/' && activeSection === item.href.substring(2)
+                  : pathname === item.href;
                 return (
                   <Link
                     key={item.href}
@@ -112,7 +121,7 @@ export default function Navbar() {
             <div className="hidden md:flex items-center gap-3">
               {/* Contact Me CTA */}
               <Link
-                href="#contact"
+                href="/#contact"
                 className="relative inline-flex items-center justify-center px-4 py-1.5 text-xs font-medium text-white transition-all bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg hover:from-blue-500 hover:to-indigo-500 shadow-md shadow-blue-500/20 hover:shadow-blue-500/35 active:scale-95"
               >
                 <span>Contact Me</span>
@@ -159,7 +168,7 @@ export default function Navbar() {
 
           <div className="pt-6 border-t border-zinc-800/80">
             <Link
-              href="#contact"
+              href="/#contact"
               onClick={() => setMobileMenuOpen(false)}
               className="w-full block py-3 text-center text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl shadow-lg shadow-blue-600/20"
             >

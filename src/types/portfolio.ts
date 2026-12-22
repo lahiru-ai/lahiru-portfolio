@@ -80,6 +80,20 @@ export interface AchievementItem {
   badge?: string;
 }
 
+export type VolunteerCategory = 'IEEE' | 'ZeroPlastic' | 'University' | 'Other';
+
+export interface VolunteerItem {
+  id: string;
+  organization: string;
+  category: VolunteerCategory;
+  role: string;
+  projectName: string;
+  description: string;
+  date: string;
+  eventImages: string[];
+  relatedLinks: string[];
+}
+
 export interface PortfolioData {
   personalInfo: PersonalInfo;
   skills: SkillCategory[];
@@ -87,4 +101,5 @@ export interface PortfolioData {
   experience: ExperienceItem[];
   education: EducationItem[];
   achievements: AchievementItem[];
+  volunteer: VolunteerItem[];
 }

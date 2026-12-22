@@ -5,18 +5,22 @@ import {
   getExperience,
   getEducation,
   getAchievements,
+  getVolunteerActivities,
 } from '@/lib/portfolioRepository';
+import { resolveVolunteerCategory } from '@/lib/volunteer';
 import { PortfolioData, SkillCategory } from '@/types/portfolio';
 
 export async function getSynchronizedPortfolioData(): Promise<PortfolioData> {
-  const [profile, skills, projects, experience, education, achievements] = await Promise.all([
-    getProfile(),
-    getSkills(),
-    getProjects(),
-    getExperience(),
-    getEducation(),
-    getAchievements(),
-  ]);
+  const [profile, skills, projects, experience, education, achievements, volunteerActivities] =
+    await Promise.all([
+      getProfile(),
+      getSkills(),
+      getProjects(),
+      getExperience(),
+      getEducation(),
+      getAchievements(),
+      getVolunteerActivities(),
+    ]);
 
   // Group published skills into SkillCategories
   const publishedSkills = skills.filter((s) => s.status === 'published');
@@ -129,6 +133,21 @@ export async function getSynchronizedPortfolioData(): Promise<PortfolioData> {
       badge: a.badge || undefined,
     }));
 
+  // Filter published volunteer activities
+  const publishedVolunteer = volunteerActivities
+    .filter((v) => v.status === 'published')
+    .map((v) => ({
+      id: v.id,
+      organization: v.organization,
+      category: resolveVolunteerCategory(v.organization, v.category),
+      role: v.role,
+      projectName: v.project_name,
+      description: v.description || '',
+      date: v.date || '',
+      eventImages: v.event_images || [],
+      relatedLinks: v.related_links || [],
+    }));
+
   return {
     personalInfo: {
       name: profile.name,
@@ -157,5 +176,6 @@ export async function getSynchronizedPortfolioData(): Promise<PortfolioData> {
     experience: publishedExperience,
     education: publishedEducation,
     achievements: publishedAchievements,
+    volunteer: publishedVolunteer,
   };
 }

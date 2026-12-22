@@ -189,32 +189,19 @@ export async function getVolunteerActivities(): Promise<VolunteerActivityRecord[
     console.warn('Using fallback volunteer activities', err);
   }
 
-  return [
-    {
-      id: 'vol-1',
-      organization: 'IEEE Student Branch Wayamba University',
-      role: 'Event Tech Coordinator',
-      project_name: 'Annual Technical Workshop Series',
-      description: 'Coordinated technical setup, participant registration, and live coding demos for over 150+ student participants.',
-      date: '2024',
-      event_images: [],
-      related_links: ['https://ieee.org'],
-      display_order: 1,
-      status: 'published',
-    },
-    {
-      id: 'vol-2',
-      organization: 'University Open Day Committee',
-      role: 'Digital Media & Tech Guide',
-      project_name: 'Computing Dept Open Day',
-      description: 'Guided school students and prospective undergraduates through software demonstrations, AI tools, and computer lab exhibits.',
-      date: '2023',
-      event_images: [],
-      related_links: [],
-      display_order: 2,
-      status: 'published',
-    },
-  ];
+  return initialPortfolioData.volunteer.map((v, idx) => ({
+    id: v.id,
+    organization: v.organization,
+    category: v.category,
+    role: v.role,
+    project_name: v.projectName,
+    description: v.description,
+    date: v.date,
+    event_images: v.eventImages,
+    related_links: v.relatedLinks,
+    display_order: idx + 1,
+    status: 'published',
+  }));
 }
 
 export async function getMediaAssets(): Promise<MediaAssetRecord[]> {

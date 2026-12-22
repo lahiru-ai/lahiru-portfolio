@@ -16,7 +16,7 @@ export default function About() {
     { title: 'Modern Web Engineering', desc: 'Performant, accessible full-stack platforms with Next.js & React', icon: Code, color: 'text-blue-400' },
     { title: 'Data Science & Modeling', desc: 'Structured analysis, relational integrity, and Python scripting', icon: Compass, color: 'text-cyan-400' },
     { title: 'Software Engineering', desc: 'Clean architecture, maintainable contracts, and resilient design', icon: ShieldCheck, color: 'text-emerald-400' },
-    { title: 'Open Source & Community', desc: 'IEEE volunteer leadership and grassroots youth engagement', icon: Globe, color: 'text-amber-400' },
+    { title: 'Open Source & Community', desc: 'IEEE, ZeroPlastic, university, and community volunteer leadership', icon: Globe, color: 'text-amber-400' },
   ];
 
   return (

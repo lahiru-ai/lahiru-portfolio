@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Mail, Code2, Bot, Award, MapPin, Sparkles, Terminal } from 'lucide-react';
@@ -137,10 +138,13 @@ export default function Hero() {
                 <Bot className="w-3.5 h-3.5 text-purple-400" />
                 <span>AI &amp; Automation</span>
               </div>
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900/70 border border-zinc-800 text-xs text-zinc-300 backdrop-blur-sm">
+              <Link
+                href="/volunteering"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900/70 border border-zinc-800 hover:border-amber-500/40 text-xs text-zinc-300 hover:text-white backdrop-blur-sm transition-colors"
+              >
                 <Award className="w-3.5 h-3.5 text-amber-400" />
-                <span>IEEE Volunteer</span>
-              </div>
+                <span>Community &amp; Volunteering</span>
+              </Link>
             </div>
 
             {/* CTA Buttons & Social Links */}

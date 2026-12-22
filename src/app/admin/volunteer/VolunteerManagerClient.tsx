@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { VolunteerActivityRecord } from '@/types/admin';
+import { VolunteerActivityRecord, VolunteerCategory } from '@/types/admin';
 import { upsertVolunteerActivityAction, deleteVolunteerActivityAction } from '@/app/admin/actions/content';
 import { useToast } from '@/components/admin/ToastProvider';
+import { VOLUNTEER_CATEGORIES, VOLUNTEER_CATEGORY_META, resolveVolunteerCategory } from '@/lib/volunteer';
 import { Plus, Trash2, Edit2, HeartHandshake, Eye, EyeOff, X } from 'lucide-react';
 
 export default function VolunteerManagerClient({
@@ -22,10 +23,11 @@ export default function VolunteerManagerClient({
     setEditingItem({
       id: `temp-${Date.now()}`,
       organization: 'IEEE Student Branch',
+      category: 'IEEE',
       role: 'Tech Contributor',
       project_name: '',
       description: '',
-      date: '2024',
+      date: '2026',
       event_images: [],
       related_links: [],
       display_order: items.length + 1,
@@ -35,7 +37,10 @@ export default function VolunteerManagerClient({
   };
 
   const handleEdit = (item: VolunteerActivityRecord) => {
-    setEditingItem({ ...item });
+    setEditingItem({
+      ...item,
+      category: resolveVolunteerCategory(item.organization, item.category),
+    });
     setIsModalOpen(true);
   };
 
@@ -96,24 +101,32 @@ export default function VolunteerManagerClient({
       </div>
 
       <div className="space-y-4">
-        {items.map((item) => (
-          <div
-            key={item.id}
-            className="p-5 rounded-3xl bg-zinc-900/40 border border-zinc-800 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-zinc-700 transition-colors shadow-sm"
-          >
-            <div className="space-y-1.5 flex-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-sm font-bold text-white">{item.project_name}</span>
-                <span className="text-xs text-blue-400 font-medium">@ {item.organization}</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">
-                  {item.role}
-                </span>
-                <span className="text-xs text-zinc-400 font-mono">• {item.date}</span>
+        {items.map((item) => {
+          const cat = resolveVolunteerCategory(item.organization, item.category);
+          const catMeta = VOLUNTEER_CATEGORY_META[cat];
+          return (
+            <div
+              key={item.id}
+              className="p-5 rounded-3xl bg-zinc-900/40 border border-zinc-800 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-zinc-700 transition-colors shadow-sm"
+            >
+              <div className="space-y-1.5 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span
+                    className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${catMeta.badgeClass}`}
+                  >
+                    {catMeta.shortLabel}
+                  </span>
+                  <span className="text-sm font-bold text-white">{item.project_name}</span>
+                  <span className="text-xs text-blue-400 font-medium">@ {item.organization}</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">
+                    {item.role}
+                  </span>
+                  <span className="text-xs text-zinc-400 font-mono">• {item.date}</span>
+                </div>
+                {item.description && (
+                  <p className="text-xs text-zinc-400 leading-relaxed">{item.description}</p>
+                )}
               </div>
-              {item.description && (
-                <p className="text-xs text-zinc-400 leading-relaxed">{item.description}</p>
-              )}
-            </div>
 
             <div className="flex items-center gap-2 shrink-0">
               <button
@@ -151,16 +164,17 @@ export default function VolunteerManagerClient({
                   </button>
                 </div>
               ) : (
-                <button
-                  onClick={() => setDeleteConfirmId(item.id)}
-                  className="p-2 rounded-xl text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              )}
+              <button
+                onClick={() => setDeleteConfirmId(item.id)}
+                className="p-2 rounded-xl text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            )}
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {isModalOpen && editingItem && (
@@ -221,16 +235,40 @@ export default function VolunteerManagerClient({
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1">
-                  Date / Year
-                </label>
-                <input
-                  type="text"
-                  value={editingItem.date || ''}
-                  onChange={(e) => setEditingItem({ ...editingItem, date: e.target.value })}
-                  className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500"
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1">
+                    Category
+                  </label>
+                  <select
+                    value={editingItem.category || 'Other'}
+                    onChange={(e) =>
+                      setEditingItem({
+                        ...editingItem,
+                        category: e.target.value as VolunteerCategory,
+                      })
+                    }
+                    className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500"
+                  >
+                    {VOLUNTEER_CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {VOLUNTEER_CATEGORY_META[cat].label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1">
+                    Date / Year
+                  </label>
+                  <input
+                    type="text"
+                    value={editingItem.date || ''}
+                    onChange={(e) => setEditingItem({ ...editingItem, date: e.target.value })}
+                    className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500"
+                  />
+                </div>
               </div>
 
               <div>
@@ -243,6 +281,50 @@ export default function VolunteerManagerClient({
                   onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
                   className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500"
                 />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1">
+                    Event Image URLs (one per line)
+                  </label>
+                  <textarea
+                    rows={2}
+                    placeholder="/events/photo1.jpg"
+                    value={(editingItem.event_images || []).join('\n')}
+                    onChange={(e) =>
+                      setEditingItem({
+                        ...editingItem,
+                        event_images: e.target.value
+                          .split('\n')
+                          .map((s) => s.trim())
+                          .filter(Boolean),
+                      })
+                    }
+                    className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1">
+                    Related Links (one per line)
+                  </label>
+                  <textarea
+                    rows={2}
+                    placeholder="https://linkedin.com/..."
+                    value={(editingItem.related_links || []).join('\n')}
+                    onChange={(e) =>
+                      setEditingItem({
+                        ...editingItem,
+                        related_links: e.target.value
+                          .split('\n')
+                          .map((s) => s.trim())
+                          .filter(Boolean),
+                      })
+                    }
+                    className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-blue-500"
+                  />
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-800">

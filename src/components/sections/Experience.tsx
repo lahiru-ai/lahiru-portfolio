@@ -2,10 +2,11 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Briefcase, Calendar, MapPin, CheckCircle2 } from 'lucide-react';
+import { Briefcase, Calendar, MapPin, CheckCircle2, ArrowRight, HeartHandshake } from 'lucide-react';
 import { usePortfolio } from '@/context/PortfolioContext';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { Card } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
 
 export default function Experience() {
   const { data } = usePortfolio();
@@ -107,6 +108,32 @@ export default function Experience() {
               </Card>
             </motion.div>
           ))}
+        </div>
+
+        {/* Dedicated Volunteering Page CTA */}
+        <div className="mt-12">
+          <Card
+            variant="glass"
+            className="p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-zinc-800/90"
+          >
+            <div className="flex items-start gap-3.5">
+              <div className="p-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 shrink-0">
+                <HeartHandshake className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-base sm:text-lg font-semibold text-white">
+                  Full Volunteering &amp; Community Showcase
+                </h3>
+                <p className="text-xs sm:text-sm text-zinc-400">
+                  Browse my activities across IEEE, ZeroPlastic, university committees, and external organizations.
+                </p>
+              </div>
+            </div>
+            <Button href="/volunteering" variant="secondary" size="md" className="shrink-0 group">
+              <span>View Volunteering Page</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </Button>
+          </Card>
         </div>
       </div>
     </section>

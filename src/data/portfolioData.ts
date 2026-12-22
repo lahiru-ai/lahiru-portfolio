@@ -289,5 +289,55 @@ export const initialPortfolioData: PortfolioData = {
       description: "Active engagement with the student membership team driving engineering awareness, community growth, and student onboarding.",
       badge: "Volunteer"
     }
+  ],
+  volunteer: [
+    {
+      id: "vol-zeroplastic-2026",
+      organization: "ZeroPlastic Wayamba",
+      category: "ZeroPlastic",
+      role: "Deputy Project Head",
+      projectName: "Athugala Road Cleanup 2026",
+      description:
+        "Directed logistics, volunteer teams, and field execution for the Athugala Road environmental cleanup drive, mobilizing undergraduate and community volunteers to collect and responsibly dispatch non-biodegradable waste.",
+      date: "2026",
+      eventImages: [],
+      relatedLinks: []
+    },
+    {
+      id: "vol-ieee-ai-ignite-2026",
+      organization: "IEEE Student Branch of WUSL",
+      category: "IEEE",
+      role: "Organizing Committee Member",
+      projectName: "AI IGNITE 2026",
+      description:
+        "Coordinated technical sessions, hands-on AI/ML workshop preparations, and event day operations for undergraduate student participants.",
+      date: "2026",
+      eventImages: [],
+      relatedLinks: ["https://ieee.org"]
+    },
+    {
+      id: "vol-ieee-day-2026",
+      organization: "IEEE Student Branch of WUSL",
+      category: "IEEE",
+      role: "Organizing Committee Member",
+      projectName: "IEEE Day 2026",
+      description:
+        "Assisted in orchestrating annual IEEE Day celebrations, publicity coordination, technical showcases, and student networking activities.",
+      date: "2026",
+      eventImages: [],
+      relatedLinks: []
+    },
+    {
+      id: "vol-wusl-open-day-2023",
+      organization: "University Open Day Committee",
+      category: "University",
+      role: "Digital Media & Tech Guide",
+      projectName: "Computing Dept Open Day",
+      description:
+        "Guided school students and prospective undergraduates through software demonstrations, AI tools, and computer lab exhibits.",
+      date: "2023",
+      eventImages: [],
+      relatedLinks: []
+    }
   ]
 };
