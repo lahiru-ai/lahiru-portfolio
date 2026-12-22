@@ -2,21 +2,28 @@
 
 import React, { useState } from 'react';
 import { VolunteerActivityRecord, VolunteerCategory } from '@/types/admin';
-import { upsertVolunteerActivityAction, deleteVolunteerActivityAction } from '@/app/admin/actions/content';
+import {
+  upsertVolunteerActivityAction,
+  deleteVolunteerActivityAction,
+  reorderVolunteerActivitiesAction,
+} from '@/app/admin/actions/content';
 import { useToast } from '@/components/admin/ToastProvider';
 import { VOLUNTEER_CATEGORIES, VOLUNTEER_CATEGORY_META, resolveVolunteerCategory } from '@/lib/volunteer';
-import { Plus, Trash2, Edit2, HeartHandshake, Eye, EyeOff, X } from 'lucide-react';
+import { Plus, Trash2, Edit2, HeartHandshake, Eye, EyeOff, X, ArrowUp, ArrowDown } from 'lucide-react';
 
 export default function VolunteerManagerClient({
   initialActivities,
 }: {
   initialActivities: VolunteerActivityRecord[];
 }) {
-  const [items, setItems] = useState<VolunteerActivityRecord[]>(initialActivities);
+  const [items, setItems] = useState<VolunteerActivityRecord[]>(() =>
+    [...initialActivities].sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
+  );
   const [editingItem, setEditingItem] = useState<VolunteerActivityRecord | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [reordering, setReordering] = useState(false);
   const { showToast } = useToast();
 
   const handleCreateNew = () => {
@@ -62,6 +69,35 @@ export default function VolunteerManagerClient({
     else showToast(`Deleted ${item.project_name}`, 'success');
   };
 
+  const handleMove = async (index: number, direction: -1 | 1) => {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= items.length || reordering) return;
+
+    const previous = items;
+    const reordered = [...items];
+    const [moved] = reordered.splice(index, 1);
+    reordered.splice(targetIndex, 0, moved);
+
+    const normalized = reordered.map((item, idx) => ({
+      ...item,
+      display_order: idx + 1,
+    }));
+
+    setItems(normalized);
+    setReordering(true);
+    const res = await reorderVolunteerActivitiesAction(
+      normalized.map((item) => ({ id: item.id, display_order: item.display_order }))
+    );
+    setReordering(false);
+
+    if (res.error) {
+      setItems(previous);
+      showToast(res.error, 'error');
+    } else {
+      showToast('Order updated!', 'success');
+    }
+  };
+
   const handleSaveModal = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingItem) return;
@@ -76,12 +112,10 @@ export default function VolunteerManagerClient({
       showToast('Volunteer activity saved successfully!', 'success');
       setItems((prev) => {
         const idx = prev.findIndex((e) => e.id === editingItem.id);
-        if (idx >= 0) {
-          const clone = [...prev];
-          clone[idx] = editingItem;
-          return clone;
-        }
-        return [...prev, editingItem];
+        const next = idx >= 0
+          ? prev.map((item, i) => (i === idx ? editingItem : item))
+          : [...prev, editingItem];
+        return [...next].sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0));
       });
       setIsModalOpen(false);
       setEditingItem(null);
@@ -101,7 +135,7 @@ export default function VolunteerManagerClient({
       </div>
 
       <div className="space-y-4">
-        {items.map((item) => {
+        {items.map((item, index) => {
           const cat = resolveVolunteerCategory(item.organization, item.category);
           const catMeta = VOLUNTEER_CATEGORY_META[cat];
           return (
@@ -111,6 +145,9 @@ export default function VolunteerManagerClient({
             >
               <div className="space-y-1.5 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-zinc-800/90 text-zinc-400 border border-zinc-700/70">
+                    #{index + 1}
+                  </span>
                   <span
                     className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${catMeta.badgeClass}`}
                   >
@@ -129,6 +166,28 @@ export default function VolunteerManagerClient({
               </div>
 
             <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1 mr-1">
+                <button
+                  type="button"
+                  onClick={() => handleMove(index, -1)}
+                  disabled={index === 0 || reordering}
+                  title="Move up"
+                  aria-label={`Move ${item.project_name} up`}
+                  className="p-1.5 rounded-lg text-zinc-400 hover:text-white bg-zinc-800/80 hover:bg-zinc-700 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                >
+                  <ArrowUp className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMove(index, 1)}
+                  disabled={index === items.length - 1 || reordering}
+                  title="Move down"
+                  aria-label={`Move ${item.project_name} down`}
+                  className="p-1.5 rounded-lg text-zinc-400 hover:text-white bg-zinc-800/80 hover:bg-zinc-700 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                >
+                  <ArrowDown className="w-3.5 h-3.5" />
+                </button>
+              </div>
               <button
                 onClick={() => handleTogglePublish(item)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
@@ -235,7 +294,7 @@ export default function VolunteerManagerClient({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1">
                     Category
@@ -266,6 +325,24 @@ export default function VolunteerManagerClient({
                     type="text"
                     value={editingItem.date || ''}
                     onChange={(e) => setEditingItem({ ...editingItem, date: e.target.value })}
+                    className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1">
+                    Order Position
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={editingItem.display_order ?? 1}
+                    onChange={(e) =>
+                      setEditingItem({
+                        ...editingItem,
+                        display_order: Math.max(1, parseInt(e.target.value || '1', 10)),
+                      })
+                    }
                     className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500"
                   />
                 </div>

@@ -432,6 +432,37 @@ export async function deleteVolunteerActivityAction(id: string, name: string) {
   }
 }
 
+export async function reorderVolunteerActivitiesAction(
+  items: { id: string; display_order: number }[]
+) {
+  try {
+    const supabase = await createClient();
+    const now = new Date().toISOString();
+
+    const updates = items
+      .filter((item) => !item.id.startsWith('temp-'))
+      .map((item) =>
+        supabase
+          .from('volunteer_activities')
+          .update({ display_order: item.display_order, updated_at: now })
+          .eq('id', item.id)
+      );
+
+    const results = await Promise.all(updates);
+    const failed = results.find((r) => r.error);
+    if (failed?.error) throw failed.error;
+
+    await logAdminActivity('UPDATE', 'volunteer', undefined, 'Reordered volunteer activities');
+    revalidatePath('/');
+    revalidatePath('/volunteering');
+    revalidatePath('/admin');
+    revalidatePath('/admin/volunteer');
+    return { success: true };
+  } catch (err: any) {
+    return { error: err.message || 'Failed to reorder volunteer activities' };
+  }
+}
+
 // -----------------------------------------------------------------------------
 // SETTINGS ACTIONS (Appearance, SEO, General)
 // -----------------------------------------------------------------------------
