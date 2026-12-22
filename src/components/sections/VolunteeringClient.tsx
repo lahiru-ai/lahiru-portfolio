@@ -403,16 +403,36 @@ export default function VolunteeringClient({
                       )}
                     </div>
 
-                    {/* Related Links (Rich Previews) */}
+                    {/* Related Links (Single Featured Preview + Compact Secondary Links) */}
                     {item.relatedLinks && item.relatedLinks.length > 0 && (
                       <div className="pt-4 border-t border-zinc-800/80 space-y-2.5">
-                        {item.relatedLinks.map((url, linkIdx) => (
-                          <RelatedLinkCard
-                            key={`${item.id}-link-${linkIdx}`}
-                            url={url}
-                            preview={linkPreviews[url.trim()]}
-                          />
-                        ))}
+                        <RelatedLinkCard
+                          url={item.relatedLinks[0]}
+                          preview={linkPreviews[item.relatedLinks[0].trim()]}
+                        />
+                        {item.relatedLinks.length > 1 && (
+                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                            {item.relatedLinks.slice(1).map((url, linkIdx) => {
+                              const secPreview = linkPreviews[url.trim()];
+                              const label = secPreview?.siteName || 'Additional Link';
+                              return (
+                                <a
+                                  key={`${item.id}-sec-link-${linkIdx}`}
+                                  href={url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-300 hover:text-white transition-colors"
+                                >
+                                  <ExternalLink className="w-3 h-3 text-blue-400" />
+                                  <span>
+                                    {label}
+                                    {item.relatedLinks.length > 2 ? ` #${linkIdx + 2}` : ' (More)'}
+                                  </span>
+                                </a>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
                     )}
                   </Card>

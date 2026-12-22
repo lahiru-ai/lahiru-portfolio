@@ -327,6 +327,47 @@ export default function VolunteerManagerClient({
                 </div>
               </div>
 
+              {(editingItem.related_links || []).length > 1 && (
+                <div className="p-3 rounded-2xl bg-zinc-900/70 border border-zinc-800 space-y-2">
+                  <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider">
+                    Featured Post to Display (with photo preview)
+                  </label>
+                  <div className="space-y-1.5">
+                    {(editingItem.related_links || []).map((link, idx) => (
+                      <label
+                        key={`${link}-${idx}`}
+                        className={`flex items-center gap-2.5 px-3 py-2 rounded-xl border text-xs cursor-pointer transition-colors ${
+                          idx === 0
+                            ? 'bg-blue-500/10 border-blue-500/40 text-white'
+                            : 'bg-zinc-950/60 border-zinc-800 text-zinc-400 hover:text-zinc-200'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="featured_related_link"
+                          checked={idx === 0}
+                          onChange={() => {
+                            const links = [...(editingItem.related_links || [])];
+                            const [chosen] = links.splice(idx, 1);
+                            setEditingItem({
+                              ...editingItem,
+                              related_links: [chosen, ...links],
+                            });
+                          }}
+                          className="accent-blue-500"
+                        />
+                        <span className="truncate flex-1">{link}</span>
+                        {idx === 0 && (
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 shrink-0">
+                            Featured
+                          </span>
+                        )}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-800">
                 <button
                   type="button"
