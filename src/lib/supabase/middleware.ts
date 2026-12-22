@@ -6,10 +6,36 @@ export async function updateSession(request: NextRequest) {
     request,
   });
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://dummy-portfolio.supabase.co';
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-anon-key';
+  const isAccessingAdmin = request.nextUrl.pathname.startsWith('/admin');
+  const isLoginPage = request.nextUrl.pathname === '/admin/login';
 
-  const supabase = createServerClient(url, anonKey, {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const isSupabaseConfigured =
+    Boolean(url && anonKey) &&
+    !url!.includes('dummy-portfolio.supabase.co') &&
+    anonKey !== 'placeholder-anon-key';
+
+  if (!isSupabaseConfigured) {
+    if (isAccessingAdmin && !isLoginPage) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = '/admin/login';
+      loginUrl.searchParams.set('redirect', request.nextUrl.pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+    return supabaseResponse;
+  }
+
+  // Avoid an unnecessary Supabase network call on /admin/login when no session cookie exists
+  const hasSupabaseCookie = request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith('sb-'));
+
+  if (isLoginPage && !hasSupabaseCookie) {
+    return supabaseResponse;
+  }
+
+  const supabase = createServerClient(url!, anonKey!, {
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -26,12 +52,25 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const isAccessingAdmin = request.nextUrl.pathname.startsWith('/admin');
-  const isLoginPage = request.nextUrl.pathname === '/admin/login';
+  let user = null;
+  try {
+    const authResult = await Promise.race([
+      supabase.auth.getUser(),
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('Supabase auth timeout')), 4000)
+      ),
+    ]);
+    user = authResult.data.user;
+  } catch {
+    // Fail fast instead of hanging until Vercel's 504 MIDDLEWARE_INVOCATION_TIMEOUT
+    if (isAccessingAdmin && !isLoginPage) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = '/admin/login';
+      loginUrl.searchParams.set('redirect', request.nextUrl.pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+    return supabaseResponse;
+  }
 
   // Check allowed emails if configured
   const allowedEmails = (process.env.ADMIN_ALLOWED_EMAILS || 'lahirumadhushan566@gmail.com')

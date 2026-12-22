@@ -201,7 +201,7 @@ INSERT INTO public.site_settings (
   show_hero, show_about, show_skills, show_projects, show_experience, show_education, show_achievements, show_contact
 ) VALUES (
   'current_settings',
-  'R. J. K. Lahiru Madhushan Ranathunga | AI & Web Developer',
+  'Lahiru M Ranathunga',
   'Personal developer portfolio of R. J. K. Lahiru Madhushan Ranathunga — AI Developer, Web Developer, Undergraduate at Wayamba University of Sri Lanka, and IEEE Volunteer.',
   'https://lahiru-ai.github.io',
   '@lahiru_ai',

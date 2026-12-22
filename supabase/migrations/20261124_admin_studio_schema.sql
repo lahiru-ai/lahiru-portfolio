@@ -152,7 +152,7 @@ CREATE TABLE IF NOT EXISTS public.media_assets (
 -- 9. Site Settings (Appearance, SEO, General)
 CREATE TABLE IF NOT EXISTS public.site_settings (
   id TEXT PRIMARY KEY DEFAULT 'current_settings',
-  site_title TEXT NOT NULL DEFAULT 'R. J. K. Lahiru Madhushan Ranathunga | AI & Web Developer',
+  site_title TEXT NOT NULL DEFAULT 'Lahiru M Ranathunga',
   meta_description TEXT NOT NULL DEFAULT 'Personal developer portfolio of R. J. K. Lahiru Madhushan Ranathunga — AI Developer, Web Developer, Undergraduate at Wayamba University of Sri Lanka, and IEEE Volunteer.',
   keywords TEXT[] DEFAULT '{"Lahiru Madhushan Ranathunga","AI Developer","Web Developer","Wayamba University"}',
   canonical_url TEXT DEFAULT 'https://lahiru-ai.github.io',

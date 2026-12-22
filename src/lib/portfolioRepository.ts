@@ -251,7 +251,7 @@ export async function getMediaAssets(): Promise<MediaAssetRecord[]> {
 export async function getSiteSettings(): Promise<SiteSettingsRecord> {
   const fallbackSettings: SiteSettingsRecord = {
     id: 'current_settings',
-    site_title: 'R. J. K. Lahiru Madhushan Ranathunga | AI & Web Developer',
+    site_title: 'Lahiru M Ranathunga',
     meta_description: 'Personal developer portfolio of R. J. K. Lahiru Madhushan Ranathunga — AI Developer, Web Developer, Undergraduate at Wayamba University of Sri Lanka, and IEEE Volunteer.',
     keywords: ['Lahiru Madhushan Ranathunga', 'AI Developer', 'Web Developer', 'Wayamba University'],
     canonical_url: 'https://lahiru-ai.github.io',

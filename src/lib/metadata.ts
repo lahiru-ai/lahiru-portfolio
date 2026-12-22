@@ -7,7 +7,7 @@ export async function generateSiteMetadata(): Promise<Metadata> {
     getProfile(),
   ]);
 
-  const title = settings.site_title || `${profile.name} | AI & Web Developer`;
+  const title = settings.site_title || 'Lahiru M Ranathunga';
   const description = settings.meta_description || profile.headline;
   const canonical = settings.canonical_url || 'https://lahiru-ai.github.io';
 
